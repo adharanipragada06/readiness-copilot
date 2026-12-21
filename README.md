@@ -71,6 +71,12 @@ python run_tests.py
 
 Each report uses roughly 1,400 input tokens and 400 output tokens.
 
+## Also available as a Claude skill
+
+The same five rules and review procedure are packaged as a Claude skill in [`skills/release-readiness-check/`](skills/release-readiness-check/SKILL.md). Anyone using Claude can run a check by adding the skill and pasting in a release, with nothing to install and no API key.
+
+The two versions do the same job in different ways. In the skill version, Claude reads the submission, checks its own quotes and gives the recommendation. In the code version above, plain code verifies the evidence and makes the final decision, and the test set measures it. The test results below apply to the code version only.
+
 ## Results
 
 12 test cases, each broken in one specific way, with a known correct answer. Details in [`tests/results.md`](tests/results.md).
@@ -115,6 +121,7 @@ These cases are small, clean and written by me, so a perfect score shows that th
 ```
 rules/        The five rule documents and the decision rule
 samples/      One passing and one failing release (made up)
+skills/       The same rules and procedure packaged as a Claude skill
 tests/        Test cases, expected results and the latest results
 check.py      Checks one submission and prints a report
 run_tests.py  Runs every test case and scores the checker

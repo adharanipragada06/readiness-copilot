@@ -12,6 +12,7 @@ Usage:
 """
 import json
 import sys
+import time
 from pathlib import Path
 
 import anthropic
@@ -150,10 +151,15 @@ def main():
     load_dotenv()
     client = anthropic.Anthropic()
 
+    print("Step 1 of 4: Loading the rules and the submission...", flush=True)
     rules = load_rules()
     submission = submission_path.read_text(encoding="utf-8")
+    print(f"  Loaded {len(rules)} rules.", flush=True)
 
+    print("Step 2 of 4: Asking Claude to check each rule (a few seconds)...", flush=True)
+    start = time.time()
     text, usage = ask_claude(client, rules, submission)
+    print(f"  Claude answered in {time.time() - start:.1f} seconds.", flush=True)
     try:
         findings = parse_findings(text)
     except (ValueError, KeyError, json.JSONDecodeError) as error:
@@ -163,8 +169,16 @@ def main():
         print(text)
         sys.exit(1)
 
+    print("Step 3 of 4: Verifying each quote against the submission...", flush=True)
     checked = verify(findings, rules, submission)
+    quoted = [item for item in checked.values() if item["evidence"]]
+    confirmed = [item for item in quoted if not item["note"]]
+    print(f"  {len(confirmed)} of {len(quoted)} quotes confirmed word for word.", flush=True)
+
+    print("Step 4 of 4: Applying the decision rule (every rule must PASS)...", flush=True)
     decision = decide(checked)
+    print(f"  Result: {decision}", flush=True)
+
     print_report(submission_path.name, checked, decision, usage)
 
 
