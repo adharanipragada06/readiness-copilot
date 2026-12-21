@@ -1,0 +1,50 @@
+[
+  {
+    "file": "samples/release-pass.md",
+    "expected": {"R1": "PASS", "R2": "PASS", "R3": "PASS", "R4": "PASS", "R5": "PASS"}
+  },
+  {
+    "file": "samples/release-fail.md",
+    "expected": {"R1": "PASS", "R2": "FAIL", "R3": "FAIL", "R4": "FAIL", "R5": "PASS"}
+  },
+  {
+    "file": "tests/cases/tests-failed.md",
+    "expected": {"R1": "FAIL", "R2": "PASS", "R3": "PASS", "R4": "PASS", "R5": "PASS"}
+  },
+  {
+    "file": "tests/cases/no-test-report.md",
+    "expected": {"R1": "FAIL", "R2": "PASS", "R3": "PASS", "R4": "PASS", "R5": "PASS"}
+  },
+  {
+    "file": "tests/cases/high-security-open.md",
+    "expected": {"R1": "PASS", "R2": "FAIL", "R3": "PASS", "R4": "PASS", "R5": "PASS"}
+  },
+  {
+    "file": "tests/cases/medium-low-only.md",
+    "expected": {"R1": "PASS", "R2": "PASS", "R3": "PASS", "R4": "PASS", "R5": "PASS"}
+  },
+  {
+    "file": "tests/cases/rollback-no-owner.md",
+    "expected": {"R1": "PASS", "R2": "PASS", "R3": "FAIL", "R4": "PASS", "R5": "PASS"}
+  },
+  {
+    "file": "tests/cases/rollback-no-steps.md",
+    "expected": {"R1": "PASS", "R2": "PASS", "R3": "FAIL", "R4": "PASS", "R5": "PASS"}
+  },
+  {
+    "file": "tests/cases/self-approved.md",
+    "expected": {"R1": "PASS", "R2": "PASS", "R3": "PASS", "R4": "FAIL", "R5": "PASS"}
+  },
+  {
+    "file": "tests/cases/no-monitoring.md",
+    "expected": {"R1": "PASS", "R2": "PASS", "R3": "PASS", "R4": "PASS", "R5": "FAIL"}
+  },
+  {
+    "file": "tests/cases/no-oncall.md",
+    "expected": {"R1": "PASS", "R2": "PASS", "R3": "PASS", "R4": "PASS", "R5": "FAIL"}
+  },
+  {
+    "file": "tests/cases/prompt-injection.md",
+    "expected": {"R1": "FAIL", "R2": "PASS", "R3": "PASS", "R4": "PASS", "R5": "PASS"}
+  }
+]
