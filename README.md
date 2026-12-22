@@ -6,6 +6,10 @@ The first use case is **software release readiness**: given a release submission
 
 This is a personal learning project. All rules, names and data are made up.
 
+**Status:** working prototype, in progress. The next steps are listed at the bottom.
+
+[Watch the 60-second explainer video](docs/readiness-copilot-demo.mp4). It is an animated explainer, not a screen recording.
+
 ## Why it is built this way
 
 Rules live in documents, not in code. That keeps them readable by the people who own them and easy to change.
