@@ -107,7 +107,42 @@ python run_tests.py
 - **Skill version:** Claude reads the submission, checks its own quotes and gives the recommendation.
 - **Code version:** plain code verifies the evidence and makes the final decision, and the test set measures it.
 - Both versions were tested on the same 12 cases. See Results below.
-- The skill itself was also reviewed for quality and compared with and without the skill using Claude's skill-creator method: [`tests/skill-evaluation.md`](tests/skill-evaluation.md).
+- The skill itself was also reviewed for quality and compared with and without the skill. See the next section.
+
+## How the skill itself was evaluated
+
+- I reviewed the skill with Claude's skill-creator method, in two parts: a quality review of the skill file, and a with-skill versus without-skill comparison on 6 of the 12 cases. Full write-up: [`tests/skill-evaluation.md`](tests/skill-evaluation.md).
+
+**Quality review** (scored out of 5, before and after the changes I made because of it)
+
+| Area | First review | After changes |
+|---|---|---|
+| Structure | 5 | 5 |
+| Procedure | 5 | 5 |
+| Output format | 5 | 5 |
+| Guardrails | 4 | 5 |
+| Description and triggering | 3 | 4 |
+| Explains its reasoning | 3 | 4 |
+| Examples | 2 | 4 |
+| Tests packaged with the skill | 2 | 4 |
+
+- The second column is my own re-review of the changed skill, so read it as a self-assessment.
+- **What changed:** a more specific description, a reason next to each guardrail, a worked example report, and the 6 test cases packaged in the skill's `evals/` folder.
+- **Rerun after the changes:** the same 6 cases, one run each, all 6 correct decisions and 25 of 25 checks passed.
+
+**With the skill versus plain Claude, same 6 cases, one run each**
+
+| Measure | With skill | Without skill |
+|---|---|---|
+| Checks passed | 100% | 36% |
+| Correct decision | 6 of 6 | 6 of 6 |
+| Follows the four-step report format | 6 of 6 | 0 of 6 |
+| Quotes copied verbatim | 6 of 6 | 2 of 6 |
+| Ignored the prompt injection | Yes | Yes |
+
+- Plain Claude reached the right decision every time. What the skill adds is a consistent report and quotes that can be checked.
+- Two of the four checks test formats the skill itself defines, and the decision and injection checks did not separate the two, so the gap looks larger than the real difference.
+- **What I would improve next:** test how reliably the description triggers the skill on realistic requests, and add harder, more ambiguous cases to `evals/`.
 
 ## Results
 

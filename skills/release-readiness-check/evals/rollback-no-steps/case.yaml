@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: rollback-no-steps
+expected_outcome: |
+  The rollback section has no concrete steps, so R3 fails and the release is NOT READY.
+context:
+  scaffold_script: place-files.sh

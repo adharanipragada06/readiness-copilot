@@ -39,9 +39,13 @@ Scores are my judgment against the skill-creator guidance, out of 5.
 
 **Limits:** six small cases, one run each, written by me. This shows the skill works as designed, not that it is robust.
 
-## 3. Improvements I would make next
+## 3. Improvements made, and a rerun
 
-1. Make the description more specific to trigger on more phrasings.
-2. Add a short reason to each guardrail.
-3. Add one worked example report.
-4. Add the 12 test cases as `evals/` cases inside the skill folder.
+1. The description now names the situations that should trigger the skill (go/no-go packets, release checklists, "safe to ship") and the output it gives.
+2. Each guardrail now carries its reason.
+3. The skill now includes one worked example report.
+4. Six test cases are packaged in the skill's `evals/` folder. They are the same six used in section 2.
+
+**Rerun after the changes:** the same 6 cases, one run each, with the improved skill. All 6 decisions were correct and 25 of 25 checks passed. This confirms the changes did not make the skill worse. It does not show it is better, because it already passed every check before.
+
+**Next:** test how reliably the description triggers the skill on realistic requests, and add harder, more ambiguous cases.

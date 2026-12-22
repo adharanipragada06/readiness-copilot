@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: medium-low-only
+expected_outcome: |
+  Only medium and low security findings are open, which do not fail R2, and every other rule passes, so the release is READY.
+context:
+  scaffold_script: place-files.sh
