@@ -25,6 +25,7 @@
 - A personal learning project. All rules, names and data are made up.
 - **Status:** working prototype, in progress. Next steps are at the bottom.
 - [Watch the 60-second explainer video](docs/readiness-copilot-demo.mp4). It is an animated explainer, not a screen recording.
+- [Watch the 2-minute demo of the policy Q&A screen](docs/rag-demo.mp4). It is a real screen recording of `app.py` answering questions with sources, and declining one the policy cannot answer.
 
 ## Why it is built this way
 
@@ -103,6 +104,7 @@ python run_tests.py
 
 ## RAG: ask the policy
 
+- **See it working:** [2-minute screen recording](docs/rag-demo.mp4) of the web screen. It shows an answer with its sources, the sections that were searched with their match scores, and a question the policy cannot answer being declined.
 - A made-up, ten-section release policy lives in [`policy/release-policy.md`](policy/release-policy.md). Questions are answered from it with citations.
 - **How it works:** `ingest.py` splits the policy by section, turns each section into numbers (embeddings) and stores them in a local Chroma index. At question time the closest sections are found, Claude writes the answer from those sections only, and code checks that every citation was a section it was shown.
 - **Declines on purpose:** Claude must say whether the sections contain the answer. If they do not, the tool says the policy has no answer and shows no sources.

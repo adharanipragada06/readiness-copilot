@@ -45,8 +45,10 @@ def embedding_model(name):
     return SentenceTransformer(name)
 
 
-# answer.retrieve() asks for the model by name each time. Give it the cached one.
+# answer.retrieve() and ingest.store_chunks() each ask for the model by name.
+# Give both the cached one, so only one copy is ever in memory.
 answer.SentenceTransformer = embedding_model
+ingest.SentenceTransformer = embedding_model
 
 
 @st.cache_resource
