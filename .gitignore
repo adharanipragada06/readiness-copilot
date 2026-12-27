@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Generated Chroma search index (rebuild with python ingest.py)
+chroma_db/

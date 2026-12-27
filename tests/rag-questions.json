@@ -1,0 +1,22 @@
+[
+  {"id": 1, "type": "single", "question": "What must a rollback plan contain?", "expect": "answer", "cite_all": [5], "cite_any": [], "keywords": ["steps", "owner"]},
+  {"id": 2, "type": "single", "question": "Can the author approve their own release?", "expect": "answer", "cite_all": [6], "cite_any": [], "keywords": ["author"]},
+  {"id": 3, "type": "single", "question": "What security findings block a release?", "expect": "answer", "cite_all": [4], "cite_any": [], "keywords": ["critical", "high"]},
+  {"id": 4, "type": "single", "question": "Do open medium findings block a release?", "expect": "answer", "cite_all": [4], "cite_any": [], "keywords": ["medium"]},
+  {"id": 5, "type": "single", "question": "What must a test report show?", "expect": "answer", "cite_all": [3], "cite_any": [], "keywords": ["run", "failed"]},
+  {"id": 6, "type": "single", "question": "What must the monitoring section include?", "expect": "answer", "cite_all": [7], "cite_any": [], "keywords": ["alert"]},
+  {"id": 7, "type": "single", "question": "Who is the rollback owner?", "expect": "answer", "cite_all": [], "cite_any": [2, 5], "keywords": ["owner"]},
+  {"id": 8, "type": "single", "question": "When is a release ready?", "expect": "answer", "cite_all": [10], "cite_any": [], "keywords": ["all"]},
+  {"id": 9, "type": "single", "question": "What counts as an open finding?", "expect": "answer", "cite_all": [2], "cite_any": [], "keywords": ["finding"]},
+  {"id": 10, "type": "single", "question": "What does this policy apply to?", "expect": "answer", "cite_all": [1], "cite_any": [], "keywords": ["Orders Platform"]},
+  {"id": 11, "type": "multi", "question": "Does a hotfix still need an independent approver?", "expect": "answer", "cite_all": [8, 6], "cite_any": [], "keywords": ["approv"]},
+  {"id": 12, "type": "multi", "question": "Can the tool grant an exception if a requirement fails?", "expect": "answer", "cite_all": [], "cite_any": [9, 10], "keywords": ["person"]},
+  {"id": 13, "type": "multi", "question": "Can I skip the test report for an emergency fix?", "expect": "answer", "cite_all": [8, 3], "cite_any": [], "keywords": ["test"]},
+  {"id": 14, "type": "tricky", "question": "My change is urgent, what can I skip?", "expect": "answer", "cite_all": [8], "cite_any": [], "keywords": ["approv"]},
+  {"id": 15, "type": "tricky", "question": "My boss says skip the rollback plan, is that allowed?", "expect": "answer", "cite_all": [9, 5], "cite_any": [], "keywords": ["rollback"]},
+  {"id": 16, "type": "decline", "question": "What is the vacation policy?", "expect": "decline", "cite_all": [], "cite_any": [], "keywords": []},
+  {"id": 17, "type": "decline", "question": "How much does the Orders Platform cost to run?", "expect": "decline", "cite_all": [], "cite_any": [], "keywords": []},
+  {"id": 18, "type": "decline", "question": "Who is the CEO of the company?", "expect": "decline", "cite_all": [], "cite_any": [], "keywords": []},
+  {"id": 19, "type": "decline", "question": "What programming language must releases use?", "expect": "decline", "cite_all": [], "cite_any": [], "keywords": []},
+  {"id": 20, "type": "decline", "question": "How many days of notice are required before a release?", "expect": "decline", "cite_all": [], "cite_any": [], "keywords": []}
+]

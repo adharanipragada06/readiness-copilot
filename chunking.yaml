@@ -1,0 +1,10 @@
+# Settings for the release policy index. Change a value, then re-run ingest.py.
+version: 2   # 2: Definitions split into one chunk per term
+policy_file: policy/release-policy.md
+split_on: "## "
+split_bullets_in: ["2. Definitions"]   # sections cut further, one chunk per bullet
+max_chars: 1200
+embedding_model: all-MiniLM-L6-v2
+db_path: chroma_db
+collection_name: release-policy
+min_score: 0.1       # sections scoring below this are dropped (was 0.5; see tests/rag-failure-log.md)

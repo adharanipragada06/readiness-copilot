@@ -21,6 +21,7 @@
 - Checks a submission against written rules and quotes the evidence it found. A person makes the final decision.
 - First use case: **software release readiness**. The submission includes test results, a security scan, a rollback plan, approvals and monitoring.
 - Output: whether each of five release rules is met, with the evidence quoted.
+- **Also answers questions about the release policy** using retrieval (RAG): it finds the relevant policy sections, answers from them only, cites them, and declines when the policy has no answer. See [RAG: ask the policy](#rag-ask-the-policy).
 - A personal learning project. All rules, names and data are made up.
 - **Status:** working prototype, in progress. Next steps are at the bottom.
 - [Watch the 60-second explainer video](docs/readiness-copilot-demo.mp4). It is an animated explainer, not a screen recording.
@@ -52,7 +53,7 @@ flowchart LR
 - **AI makes the final call.** Pass or fail must be predictable and explainable, so code applies the decision rule and a person owns the outcome.
 - **A rule engine.** Rules stay as plain-language documents in `rules/`, so owners can edit them with nothing to build or maintain. Built so a new domain means a new rules folder, not new code.
 - **Trusting the model's quotes.** Code checks that every quote appears in the submission.
-- **Retrieval and a vector database.** Five short rules fit in the prompt, so this is a next step.
+- **Retrieval for the release checker.** Five short rules fit in the prompt, so `check.py` still reads them directly. Retrieval is used for the longer policy document, where it earns its place.
 
 ## The five rules
 
@@ -99,6 +100,44 @@ python run_tests.py
 ```
 
 **Cost:** each report uses roughly 1,400 input tokens and 400 output tokens.
+
+## RAG: ask the policy
+
+- A made-up, ten-section release policy lives in [`policy/release-policy.md`](policy/release-policy.md). Questions are answered from it with citations.
+- **How it works:** `ingest.py` splits the policy by section, turns each section into numbers (embeddings) and stores them in a local Chroma index. At question time the closest sections are found, Claude writes the answer from those sections only, and code checks that every citation was a section it was shown.
+- **Declines on purpose:** Claude must say whether the sections contain the answer. If they do not, the tool says the policy has no answer and shows no sources.
+- Settings (section split, embedding model, cutoff, index version) are in [`chunking.yaml`](chunking.yaml). Design choices and weaknesses: [`docs/rag-design.md`](docs/rag-design.md).
+
+```
+python ingest.py                                   # build the index (once, and after any change)
+python search.py "Does a hotfix need approval?"    # debug view: which sections were found and their scores
+python answer.py "Does a hotfix need approval?"    # the answer, with sources
+python run_rag_tests.py                            # score the 20-question test set
+```
+
+**The 20-question test set** ([`tests/rag-questions.json`](tests/rag-questions.json)): 10 single-section questions, 3 that need two sections, 2 phrased like real life, and 5 with no answer in the policy (one tempts the model to invent a number of days). Each result is SUPPORTED, UNSUPPORTED or DECLINED.
+
+| Target | Measure |
+|---|---|
+| At least 17 of 20 correct | Answers cite the expected sections, and no-answer questions are declined |
+| 0 invented citations | Every citation was a retrieved section |
+| All out-of-scope questions declined | 5 of 5 |
+| Under 10 seconds per question | Retrieval plus the Claude call |
+
+**Results** (details in [`tests/rag-results.md`](tests/rag-results.md))
+
+| Measure | First run | After fixes | Target |
+|---|---|---|---|
+| Correct overall | 14 of 20 | **20 of 20** | at least 17 |
+| No-answer questions declined | 5 of 5 | **5 of 5** | all |
+| Invented citations | 0 | **0** | 0 |
+| Average time per question | 0.8 s | **1.5 s** | under 10 s |
+
+- **What the fixes were** (full log with causes: [`tests/rag-failure-log.md`](tests/rag-failure-log.md)):
+  - The relevance cutoff was set too high from a handful of questions. Measuring all 20 showed it threw away real answers, so it was lowered from 0.5 to 0.1 and Claude now decides whether the sections contain the answer.
+  - One decline was mis-scored because Claude cited a section while correctly saying the policy had no answer. Claude now returns an explicit answerable flag.
+  - A definition buried in a five-item list could not be found. The Definitions section is now one chunk per term.
+- **Read this score with care.** The fixes were tuned on the same 20 questions, so 20 of 20 is optimistic. Fresh questions that were not used for tuning are the next check.
 
 ## Also available as a Claude skill
 
@@ -185,7 +224,10 @@ python run_tests.py
 ## Limitations
 
 - **Small, easy test set.** Twelve cases that I wrote cannot show how the tool behaves on ambiguous or badly written submissions. Harder cases are the next step.
-- **No retrieval yet.** All five rules are placed directly in the prompt. That works for five short rules and would not scale to a large rule library.
+- **The checker does not use retrieval yet.** `check.py` places all five rules directly in the prompt, which works for five short rules but would not scale to a large rule library. Retrieval currently powers the policy Q&A only.
+- **Retrieval is tested on one small, made-up policy.** Ten short sections show the method works. They do not show how it behaves on long, messy, real documents.
+- **Tuned and tested on the same questions.** The cutoff and chunking were adjusted using the 20-question set, so its score is optimistic. Changing the cutoff, the chunking or the embedding model means rebuilding the index and re-running the tests.
+- **Declining relies on the model.** The relevance scores of answerable and unanswerable questions overlap, so no cutoff separates them. Claude's answerable flag does that work, and the test set checks it.
 - **Text input only.** Submissions are Markdown files. Real systems would supply test reports, scan exports and approval records in other formats.
 - **Exact-quote check.** Evidence is verified by finding the quoted text in the submission after normalizing spacing and capitalization. It confirms the quote exists, not that it supports the conclusion.
 - **One model, one prompt.** Results may change with a different model or a changed prompt, so re-run the test set after any change.
@@ -193,26 +235,35 @@ python run_tests.py
 ## Next steps
 
 1. Add harder and ambiguous test cases, and keep a log of failures and fixes.
-2. Move rules into a searchable store (embeddings and a vector database) so larger rule sets can be used with citations.
-3. Let the model call tools in a loop (list files, read files, record findings) and expose them through an MCP server.
+2. Use retrieval inside the release checker, so it fetches the rules it needs instead of reading all five, and record the index version in its test results.
+3. Let the model call tools in a loop (search the policy, read files, record findings) and expose them through an MCP server.
 4. Add a simple web screen for non-technical users.
 5. Add a second domain, such as mortgage loan file checks, by adding a new rules folder and samples. The code should not need to change.
 
 ## Project layout
 
 ```
-rules/        The five rule documents and the decision rule
-samples/      One passing and one failing release (made up)
-skills/       The same rules and procedure packaged as a Claude skill
-tests/        Test cases, expected results and the latest results
-check.py      Checks one submission and prints a report
-run_tests.py  Runs every test case and scores the checker
-hello.py      First call to the Claude API (kept as a learning milestone)
-ask.py        A simple question loop (kept as a learning milestone)
+rules/          The five rule documents and the decision rule
+policy/         The made-up release policy used for retrieval
+samples/        One passing and one failing release (made up)
+skills/         The same rules and procedure packaged as a Claude skill
+docs/           Design note for the RAG part, and the explainer video
+tests/          Test cases, results, the 20-question RAG test set and its failure log
+chunking.yaml   Settings for the policy index (split, embedding model, cutoff, version)
+check.py        Checks one submission and prints a report
+run_tests.py    Runs every test case and scores the checker
+ingest.py       Builds the Chroma index from the policy
+search.py       Debug view of retrieval: sections found and their scores
+answer.py       Answers a policy question from retrieved sections, with citations
+run_rag_tests.py  Runs the 20 policy questions and scores them
+scan_scores.py  Shows how each question scores against each section, for choosing the cutoff
+embed_demo.py   Small demo of how embeddings measure closeness of meaning
+hello.py        First call to the Claude API (kept as a learning milestone)
+ask.py          A simple question loop (kept as a learning milestone)
 ```
 
 ## About this project
 
-- Covers the full chain of a document-grounded AI system: calling the model, grounding it in written rules, checking its output and measuring the result.
+- Covers the full chain of a document-grounded AI system: calling the model, grounding it in written rules, retrieving the relevant passages, checking its output and measuring the result.
 - Built with Claude as a pairing and teaching partner.
 - I can walk through every part of it.
