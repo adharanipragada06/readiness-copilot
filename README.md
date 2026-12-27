@@ -113,6 +113,7 @@ python ingest.py                                   # build the index (once, and 
 python search.py "Does a hotfix need approval?"    # debug view: which sections were found and their scores
 python answer.py "Does a hotfix need approval?"    # the answer, with sources
 python run_rag_tests.py                            # score the 20-question test set
+streamlit run app.py                               # web screen: type a question, see the answer and sources
 ```
 
 **The 20-question test set** ([`tests/rag-questions.json`](tests/rag-questions.json)): 10 single-section questions, 3 that need two sections, 2 phrased like real life, and 5 with no answer in the policy (one tempts the model to invent a number of days). Each result is SUPPORTED, UNSUPPORTED or DECLINED.
@@ -237,7 +238,7 @@ python run_rag_tests.py                            # score the 20-question test 
 1. Add harder and ambiguous test cases, and keep a log of failures and fixes.
 2. Use retrieval inside the release checker, so it fetches the rules it needs instead of reading all five, and record the index version in its test results.
 3. Let the model call tools in a loop (search the policy, read files, record findings) and expose them through an MCP server.
-4. Add a simple web screen for non-technical users.
+4. Deploy the web screen (`app.py` works locally) so visitors can try it without any setup.
 5. Add a second domain, such as mortgage loan file checks, by adding a new rules folder and samples. The code should not need to change.
 
 ## Project layout
@@ -255,6 +256,7 @@ run_tests.py    Runs every test case and scores the checker
 ingest.py       Builds the Chroma index from the policy
 search.py       Debug view of retrieval: sections found and their scores
 answer.py       Answers a policy question from retrieved sections, with citations
+app.py          Web screen (Streamlit) for asking policy questions
 run_rag_tests.py  Runs the 20 policy questions and scores them
 scan_scores.py  Shows how each question scores against each section, for choosing the cutoff
 embed_demo.py   Small demo of how embeddings measure closeness of meaning

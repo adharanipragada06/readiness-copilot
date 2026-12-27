@@ -3,3 +3,4 @@ python-dotenv>=1.2.4
 pyyaml
 sentence-transformers
 chromadb
+streamlit
