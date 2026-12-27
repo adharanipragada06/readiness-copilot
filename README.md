@@ -24,7 +24,7 @@
 - **Also answers questions about the release policy** using retrieval (RAG): it finds the relevant policy sections, answers from them only, cites them, and declines when the policy has no answer. See [RAG: ask the policy](#rag-ask-the-policy).
 - A personal learning project. All rules, names and data are made up.
 - **Status:** working prototype, in progress. Next steps are at the bottom.
-- [Watch the 60-second explainer video](docs/readiness-copilot-demo.mp4). It is an animated explainer, not a screen recording.
+- [Watch the 60-second explainer video](docs/readiness-copilot-demo.mp4). It is an animated explainer of the release checker and its five rules, not a screen recording.
 - [Watch the 2-minute demo of the policy Q&A screen](docs/rag-demo.mp4). It is a real screen recording of `app.py` answering questions with sources, and declining one the policy cannot answer.
 
 ## Why it is built this way
